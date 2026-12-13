@@ -26,9 +26,7 @@ export default async function handler(
 
     res.status(200).json(flowDataList);
   } catch (error: any) {
-    res
-      .status(500)
-      .json({ message: `Unable to get issuance configurations\n${error}` });
+    res.status(500).json({ message: "Unable to list issuance records" });
     console.log(error);
   }
 }

@@ -4,6 +4,7 @@ import url from 'url'
 import mkdirp from 'mkdirp'
 import rimraf from 'rimraf'
 import { generateAppInformation } from '../generateAppInformation.mjs'
+import { fillEmptySecrets } from '../envSecrets.mjs'
 
 const filesToIgnore = [
   'node_modules',
@@ -95,6 +96,7 @@ async function generate() {
     if (!(await exists(envPath))) {
       await fs.cp(join(samplePath, '.env.example'), envPath)
     }
+    await fillEmptySecrets(envPath)
 
     await replace(envPath, { 'localhost:3000': `localhost:${port}` })
   }

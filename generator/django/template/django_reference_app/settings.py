@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 from pathlib import Path
 import os
+import hashlib
 from dotenv import load_dotenv, find_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -28,6 +29,12 @@ if ENV_FILE:
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("DJANGO_SECRET")
+
+# Sessions are signed with DJANGO_SECRET. Refuse to start with an empty value or the example value
+# that older versions of this sample shipped in .env.example (that value is public).
+if not SECRET_KEY or hashlib.sha256(SECRET_KEY.encode()).hexdigest() == 'be04c778c7d7bd7d2f70e755dbb0b78438e7a6567e70a224a6f91f4877c7a087':
+    raise RuntimeError('DJANGO_SECRET must be a unique random value. Generate one with: '
+                       'python -c "import secrets; print(secrets.token_urlsafe(32))"')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

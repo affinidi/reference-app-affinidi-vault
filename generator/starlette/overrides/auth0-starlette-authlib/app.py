@@ -1,4 +1,5 @@
 import json
+import hashlib
 from starlette.config import Config
 from starlette.applications import Starlette
 from starlette.middleware.sessions import SessionMiddleware
@@ -10,6 +11,12 @@ import urllib.parse
 config = Config('.env')
 CONF_URL = config('PROVIDER_ISSUER',default='') + '/.well-known/openid-configuration'
 SECRET=config('STARLETTE_SECRET',default='')
+
+# Sessions are signed with STARLETTE_SECRET. Refuse to start with an empty value or the example value
+# that older versions of this sample shipped in .env.example (that value is public).
+if not SECRET or hashlib.sha256(SECRET.encode()).hexdigest() == 'be04c778c7d7bd7d2f70e755dbb0b78438e7a6567e70a224a6f91f4877c7a087':
+    raise RuntimeError('STARLETTE_SECRET must be a unique random value. Generate one with: '
+                       'python -c "import secrets; print(secrets.token_urlsafe(32))"')
 
 app = Starlette(debug=True)
 app.add_middleware(SessionMiddleware, secret_key=SECRET)

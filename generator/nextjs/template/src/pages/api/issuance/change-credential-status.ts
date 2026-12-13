@@ -38,9 +38,7 @@ export default async function handler(
 
     res.status(200).json(flowData);
   } catch (error: any) {
-    res
-      .status(500)
-      .json({ message: `Unable to get issuance configurations:\n${error}` });
+    res.status(500).json({ message: "Unable to change the credential status" });
     console.log(error);
   }
 }

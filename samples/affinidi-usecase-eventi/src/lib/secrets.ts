@@ -1,5 +1,7 @@
 // private environment secrets for backend
 
+import { createHash } from "crypto";
+
 const requiredEnvs: string[] = [
   "NEXTAUTH_SECRET",
   "PROVIDER_CLIENT_ID",
@@ -12,6 +14,19 @@ if (missingEnvs.length !== 0) {
     `Required environment secrets are not provided: ${missingEnvs.join(
       ", "
     )}. Please check README file.`
+  );
+}
+
+// Older versions of this sample shipped an example NEXTAUTH_SECRET in .env.example. That value is
+// public, so refuse to start with it.
+const PUBLISHED_EXAMPLE_SECRET_SHA256 =
+  "be04c778c7d7bd7d2f70e755dbb0b78438e7a6567e70a224a6f91f4877c7a087";
+if (
+  createHash("sha256").update(process.env.NEXTAUTH_SECRET!).digest("hex") ===
+  PUBLISHED_EXAMPLE_SECRET_SHA256
+) {
+  throw new Error(
+    "NEXTAUTH_SECRET is the public example value. Set a unique random value, for example with: openssl rand -base64 32"
   );
 }
 

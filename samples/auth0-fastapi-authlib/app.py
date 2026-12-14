@@ -1,3 +1,4 @@
+import html
 import json
 from dotenv import dotenv_values
 from fastapi import FastAPI
@@ -56,7 +57,7 @@ async def auth(request: Request):
     try:
         token = await oauth.auth0.authorize_access_token(request)
     except OAuthError as error:
-        return HTMLResponse(f'<h1>{error.error}</h1>')
+        return HTMLResponse(f'<h1>{html.escape(str(error.error))}</h1>')
     user = token.get('userinfo')
     if user:
         request.session['user'] = dict(user)

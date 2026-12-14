@@ -6,7 +6,7 @@ const SECRET_KEYS = ['NEXTAUTH_SECRET', 'DJANGO_SECRET', 'FASTAPI_SECRET', 'FLAS
 
 // SHA-256 of the example values that older versions of these samples shipped in .env.example.
 // They are public, so a .env that still holds one gets a new value.
-const PUBLISHED_EXAMPLE_SHA256 = new Set([
+export const PUBLISHED_EXAMPLE_SHA256 = new Set([
   'be04c778c7d7bd7d2f70e755dbb0b78438e7a6567e70a224a6f91f4877c7a087',
   '0b5d12538f457de218725a47dc6876de638908e2bb7eb721abd755b4ecbeb442',
 ])

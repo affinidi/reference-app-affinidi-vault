@@ -1,10 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { PUBLISHED_EXAMPLE_SECRET, repoRoot } from './helpers.mjs'
+import { PUBLISHED_EXAMPLE_SECRET, PUBLISHED_EXAMPLE_VALUES, repoRoot } from './helpers.mjs'
+import { PUBLISHED_EXAMPLE_SHA256 } from '../generator/envSecrets.mjs'
 
 // Each sample must refuse to start when its session secret is empty or the published example value.
 const RANDOM_SECRET = randomBytes(32).toString('base64url')
@@ -94,6 +96,44 @@ for (const [key, files] of Object.entries(PYTHON_GUARDS)) {
     test(`${file} starts with a random ${key}`, () => {
       const result = runPython(file, key, RANDOM_SECRET)
       assert.equal(result.status, 0, result.stderr)
+    })
+  }
+}
+
+// The guards and the generator refuse the same list: every value that older versions of the samples
+// published, whichever sample published it.
+const sha256 = (value) => createHash('sha256').update(value).digest('hex')
+const ALL_GUARDS = [...NODE_GUARDS, ...Object.values(PYTHON_GUARDS).flat()]
+
+test('the generator knows every published example value', () => {
+  assert.deepEqual([...PUBLISHED_EXAMPLE_VALUES].map(sha256).sort(), [...PUBLISHED_EXAMPLE_SHA256].sort())
+})
+
+for (const file of ALL_GUARDS) {
+  test(`${file} holds the generator's list of published example values`, () => {
+    const held = readFileSync(join(repoRoot, file), 'utf-8').match(/\b[0-9a-f]{64}\b/g) ?? []
+    assert.deepEqual([...new Set(held)].sort(), [...PUBLISHED_EXAMPLE_SHA256].sort())
+  })
+}
+
+for (const file of NODE_GUARDS) {
+  test(`${file} refuses every published example value`, () => {
+    for (const value of PUBLISHED_EXAMPLE_VALUES) {
+      const result = loadNodeModule(file, value)
+      assert.notEqual(result.status, 0, `module loaded with a published example value ending ${value.slice(-4)}`)
+      assert.match(result.stderr, /NEXTAUTH_SECRET/)
+    }
+  })
+}
+
+for (const [key, files] of Object.entries(PYTHON_GUARDS)) {
+  for (const file of files) {
+    test(`${file} refuses every published example ${key}`, () => {
+      for (const value of PUBLISHED_EXAMPLE_VALUES) {
+        const result = runPython(file, key, value)
+        assert.notEqual(result.status, 0, `started with a published example value ending ${value.slice(-4)}`)
+        assert.match(result.stderr, new RegExp(`RuntimeError: .*${key}`))
+      }
     })
   }
 }

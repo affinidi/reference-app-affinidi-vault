@@ -31,7 +31,7 @@ test('generated .env files get their own random secrets', async () => {
     'FLASK_SECRET=',
     'APP_KEY=',
     `DJANGO_SECRET="${PUBLISHED_EXAMPLE_SECRET}"`,
-    'STARLETTE_SECRET="a-value-the-developer-chose"',
+    'STARLETTE_SECRET="example-value-the-developer-chose"',
     'PROVIDER_CLIENT_ID=""',
     '',
   ].join('\n')
@@ -50,7 +50,7 @@ test('generated .env files get their own random secrets', async () => {
     assert.notEqual(first.DJANGO_SECRET, PUBLISHED_EXAMPLE_SECRET, 'the published example value is replaced')
     assert.match(first.APP_KEY, /^base64:/)
     assert.equal(Buffer.from(first.APP_KEY.slice('base64:'.length), 'base64').length, 32)
-    assert.equal(first.STARLETTE_SECRET, 'a-value-the-developer-chose', 'a value the developer set is kept')
+    assert.equal(first.STARLETTE_SECRET, 'example-value-the-developer-chose', 'a value the developer set is kept')
     assert.equal(first.PROVIDER_CLIENT_ID, '', 'settings that are not secrets are left alone')
   } finally {
     rmSync(dir, { recursive: true, force: true })

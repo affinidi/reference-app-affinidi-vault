@@ -13,7 +13,7 @@ register('./stubs/hooks.mjs', import.meta.url)
 const APPS = ['generator/nextjs/template', 'samples/affinidi-nextjs-nextauthjs', 'samples/auth0-nextjs-nextauthjs']
 const UPSTREAM_DETAIL = 'internal-detail-7f3a'
 // Stands in for the project token an API client keeps in the failed request it attaches to its error.
-const PROJECT_TOKEN = 'project-token-5c1e'
+const PROJECT_TOKEN = 'dummy-project-token-5c1e'
 
 const ROUTES = {
   'issuance/list-issuance-data-records.ts': { query: { issuanceConfigurationId: 'config-1' } },

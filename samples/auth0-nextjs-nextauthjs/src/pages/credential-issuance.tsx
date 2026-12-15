@@ -204,8 +204,10 @@ export default function CredentialIssuance({
     });
     if (!response.ok) {
       clearIssuance();
+      // The issuance route answers with a short message of its own (never upstream text): show it.
+      const { message: reason } = await response.json().catch(() => ({}));
       setMessage({
-        message: "Error in creating offer",
+        message: typeof reason === "string" ? reason : "Error in creating offer",
         type: "error",
       });
       return;
@@ -287,18 +289,15 @@ export default function CredentialIssuance({
                 disabled={isFormDisabled}
                 onChange={(val) => setClaimMode(val as string)}
               />
+              {/* Offers go to the signed-in user's own DID; the issuance route refuses any other. */}
               <Input
                 id="did"
-                label={
-                  session
-                    ? "Holder DID (Prefiled from Affinidi Login)"
-                    : "Holder DID"
-                }
+                label="Holder DID (from Affinidi Login)"
                 value={holderDid}
                 required={
                   claimMode == StartIssuanceInputClaimModeEnum.FixedHolder
                 }
-                onChange={(e) => setHolderDid(e.target.value)}
+                disabled
               />
               <div className="mb-4">
                 <label className="flex items-center space-x-3 cursor-pointer">

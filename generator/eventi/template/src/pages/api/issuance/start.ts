@@ -12,6 +12,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "src/lib/auth/auth-options";
 import { getAuthProvider } from "src/lib/clients/auth-provider";
 import { projectId } from "src/lib/secrets";
+import { logApiError } from "src/lib/log";
 
 const issuanceStartSchema = z.object({
   credentialTypeId: z.string(),
@@ -37,6 +38,6 @@ export default async function handler(
 
   } catch (error: any) {
     res.status(500).json({ message: "Unable to start issuance" });
-    console.log(error);
+    logApiError("api/issuance/start", error);
   }
 }

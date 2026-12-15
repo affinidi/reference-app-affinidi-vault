@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "src/lib/auth/next-auth-options";
 import { getIssuanceConfigurationById } from "src/lib/clients/credential-issuance";
 import { ResponseError } from "src/types/types";
+import { logApiError } from "src/lib/log";
 
 // NOTE: This endpoint is for demo purposes and most likely not required,
 // as you should already know your credential configuration id beforehand.
@@ -28,6 +29,6 @@ export default async function handler(
     res.status(200).json(configurationDetails.credentialSupported!);
   } catch (error: any) {
     res.status(500).json({ message: "Unable to fetch credential types" });
-    console.log(error);
+    logApiError("api/issuance/credential-types", error);
   }
 }

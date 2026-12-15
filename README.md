@@ -53,6 +53,10 @@ This repository contains multiple sample applications to get you started on inte
 
   Uses [Django](https://www.djangoproject.com/) and [Authlib](https://docs.authlib.org/en/latest/client/django.html#django-client) with the [Auth0 provider](https://next-auth.js.org/providers/auth0).
 
+## Tests
+
+`npm test` in the repository root checks the samples' security defaults. It needs Node.js 22.18 or newer and Python 3.10 or newer (set `PYTHON` if your interpreter is not called `python3`). Install the root packages first with `npm ci --ignore-scripts`, which skips installing every sample. CI runs the same tests on every pull request.
+
 ## Read More
 
 Explore our [documentation](https://docs.affinidi.com/docs/) and [labs](https://docs.affinidi.com/labs/) to learn more about integrating Affinidi Login and Affinidi Vault.

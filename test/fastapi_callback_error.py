@@ -1,10 +1,11 @@
-"""Call the sign-in callback of a FastAPI sample with an error and print the page it returns.
+"""Call the sign-in callback of a FastAPI sample with an error and print the status and page it returns, as JSON.
 
 The callback is the sample's own code. FastAPI, Starlette, Authlib and python-dotenv are replaced
 by small stand-ins, so the test needs none of the sample's packages installed.
 Usage: python3 -I fastapi_callback_error.py <path/to/app.py> <error text>
 """
 import asyncio
+import json
 import os
 import runpy
 import secrets
@@ -104,4 +105,4 @@ _stub_module('authlib.integrations.starlette_client', OAuth=OAuth, OAuthError=OA
 sample = runpy.run_path(os.path.abspath(sys.argv[1]), run_name='sample_under_test')
 callback = sample['app'].routes['/auth']
 response = asyncio.run(callback(_CallbackRequest({'error': sys.argv[2]})))
-sys.stdout.write(response.body)
+sys.stdout.write(json.dumps({'status': response.status_code, 'body': response.body}))

@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { SelectOption } from "src/components/core/Select";
 import { listPexQueriesByConfigurationId } from "src/lib/clients/iota";
 import { ResponseError } from "src/types/types";
+import { logApiError } from "src/lib/log";
 
 // NOTE: This endpoint is for demo purposes and most likely not required,
 // as you should already know your query id beforehand.
@@ -23,7 +24,7 @@ export default async function handler(
 
     res.status(200).json(queryOptions);
   } catch (error: any) {
-    console.log(error);
+    logApiError("api/iota/query-options", error);
     res.status(500).json({ message: "Unable to fetch queries" });
   }
 }

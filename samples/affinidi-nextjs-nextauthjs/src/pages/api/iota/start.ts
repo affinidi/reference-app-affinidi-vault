@@ -5,6 +5,7 @@ import { authOptions } from "src/lib/auth/next-auth-options";
 import { getAuthProvider } from "src/lib/clients/auth-provider";
 import { ResponseError } from "src/types/types";
 import { z } from "zod";
+import { logApiError } from "src/lib/log";
 
 const iotaStartSchema = z.object({
   iotaConfigurationId: z.string(),
@@ -34,6 +35,6 @@ export default async function handler(
     res.status(200).json(iotaCredentials);
   } catch (error: any) {
     res.status(500).json({ message: "Unable to get Iota credentials" });
-    console.log(error);
+    logApiError("api/iota/start", error);
   }
 }

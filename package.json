@@ -4,7 +4,7 @@
   "description": "This is a ready-to-use reference app that showcases integration with the Affinidi Vault.",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
     "dev": "npm run generate && npm run start",
     "generate": "npm run generate:nextjs && npm run generate:eventi && npm run generate:django && npm run generate:flask && npm run generate:fastapi && npm run generate:starlette && npm run generate:laravel && npm run generate:dotnet && npm run generate:java",
     "generate:nextjs": "node generator/nextjs/confirm.mjs && node generator/nextjs/generate.mjs",
@@ -69,13 +69,17 @@
     "url": "https://github.com/affinidi/reference-app-affinidi-vault/issues"
   },
   "homepage": "https://github.com/affinidi/reference-app-affinidi-vault#readme",
+  "engines": {
+    "node": ">=22.18"
+  },
   "devDependencies": {
     "@types/node": "^18.13.0",
     "concurrently": "^7.6.0",
     "inquirer": "^9.1.4",
     "mkdirp": "^2.1.3",
     "nodemon": "^3.0.1",
-    "rimraf": "^4.1.2"
+    "rimraf": "^4.1.2",
+    "zod": "3.24.2"
   },
   "nodemonConfig": {
     "watch": [

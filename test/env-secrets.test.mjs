@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { findEnvExamples, PUBLISHED_EXAMPLE_SECRET, repoRoot, SECRET_KEYS, unquote } from './helpers.mjs'
+import { findEnvExamples, PUBLISHED_EXAMPLE_SECRET, PUBLISHED_EXAMPLE_VALUES, repoRoot, SECRET_KEYS, unquote } from './helpers.mjs'
 
 const parseEnv = (text) =>
   Object.fromEntries(
@@ -31,7 +31,7 @@ test('generated .env files get their own random secrets', async () => {
     'FLASK_SECRET=',
     'APP_KEY=',
     `DJANGO_SECRET="${PUBLISHED_EXAMPLE_SECRET}"`,
-    'STARLETTE_SECRET="a-value-the-developer-chose"',
+    'STARLETTE_SECRET="example-value-the-developer-chose"',
     'PROVIDER_CLIENT_ID=""',
     '',
   ].join('\n')
@@ -50,8 +50,46 @@ test('generated .env files get their own random secrets', async () => {
     assert.notEqual(first.DJANGO_SECRET, PUBLISHED_EXAMPLE_SECRET, 'the published example value is replaced')
     assert.match(first.APP_KEY, /^base64:/)
     assert.equal(Buffer.from(first.APP_KEY.slice('base64:'.length), 'base64').length, 32)
-    assert.equal(first.STARLETTE_SECRET, 'a-value-the-developer-chose', 'a value the developer set is kept')
+    assert.equal(first.STARLETTE_SECRET, 'example-value-the-developer-chose', 'a value the developer set is kept')
     assert.equal(first.PROVIDER_CLIENT_ID, '', 'settings that are not secrets are left alone')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('published or empty secrets are replaced however the .env line is written', async () => {
+  const { fillEmptySecrets } = await import('../generator/envSecrets.mjs')
+  const dir = mkdtempSync(join(tmpdir(), 'env-secrets-'))
+  const envPath = join(dir, '.env')
+  const [published, publishedAppKey] = PUBLISHED_EXAMPLE_VALUES
+  const lines = [
+    `export APP_KEY=${publishedAppKey}`,
+    `DJANGO_SECRET = "${published}"`,
+    `FLASK_SECRET="${published}" # set by the old example`,
+    `NEXTAUTH_SECRET=${published} # bare value with a comment`,
+    'FASTAPI_SECRET= # left empty',
+    `STARLETTE_SECRET='${published}'`,
+    'PROVIDER_CLIENT_ID="client # not a comment"',
+  ]
+  try {
+    for (const lineEnd of ['\n', '\r\n']) {
+      writeFileSync(envPath, lines.join(lineEnd) + lineEnd)
+      await fillEmptySecrets(envPath)
+      const written = readFileSync(envPath, 'utf-8')
+      assert.equal(written.split(lineEnd).length, lines.length + 1, 'line ends are kept')
+      if (lineEnd === '\n') assert.ok(!written.includes('\r'), 'no CR added')
+      for (const value of PUBLISHED_EXAMPLE_VALUES) {
+        assert.ok(!written.includes(value), `a published value is left in: ${JSON.stringify(written)}`)
+      }
+      const out = written.split(lineEnd)
+      assert.match(out[0], /^export APP_KEY=base64:\S{44}$/)
+      assert.match(out[1], /^DJANGO_SECRET = "[\w-]{43}"$/)
+      assert.match(out[2], /^FLASK_SECRET="[\w-]{43}" # set by the old example$/)
+      assert.match(out[3], /^NEXTAUTH_SECRET="[\w-]{43}" # bare value with a comment$/)
+      assert.match(out[4], /^FASTAPI_SECRET= "[\w-]{43}" # left empty$/)
+      assert.match(out[5], /^STARLETTE_SECRET="[\w-]{43}"$/)
+      assert.equal(out[6], 'PROVIDER_CLIENT_ID="client # not a comment"')
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

@@ -18,6 +18,9 @@ export const PUBLISHED_EXAMPLE_VALUES = [
   Buffer.from('YmFzZTY0OnRxQTJmeUR6dUFSaHhjVkZxbm4vUk55aG44SERZSnNBdTBvb0lPdis1MFk9', 'base64').toString('utf-8'),
 ]
 
+// The Python interpreter the tests start: PYTHON when set (a Windows install has no python3), else python3.
+export const PYTHON = process.env.PYTHON ?? 'python3'
+
 export const unquote = (value) => value.trim().replace(/^(['"])(.*)\1$/, '$2')
 
 export function findEnvExamples(dir = repoRoot, found = []) {

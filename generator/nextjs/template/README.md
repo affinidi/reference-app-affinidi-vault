@@ -17,6 +17,8 @@ Setting up the reference app is easy, just follow these steps:
    cp .env.example .env
    ```
 
+   Then set `NEXTAUTH_SECRET` in `.env` to a random value of your own, for example the output of `openssl rand -base64 32`. The app refuses to start while it is empty or holds the value older versions of this sample published. (`npm run generate` in the repository root sets one for you.)
+
 3. Set up environment variables. Please read the [configuration guide](./docs/configuration.md).
 
 4. (Optional for credential issuance and Affinidi Iota Framework) Setup `Personal Access Token` (PAT) Using Affinidi CLI. Please read the [PAT guide](./docs/pat.md).

@@ -1,3 +1,5 @@
+import { createHash } from "crypto";
+
 // Required envs for Affinidi Login
 const requiredEnvs: string[] = [
   "NEXTAUTH_URL",
@@ -12,6 +14,22 @@ if (missingEnvs.length !== 0) {
     `Required environment secrets are not provided: ${missingEnvs.join(
       ", "
     )}. Please check README file.`
+  );
+}
+
+// Older versions of these samples shipped example secrets in .env.example. Those values are public,
+// so refuse to start with any of them. SHA-256, the same list as generator/envSecrets.mjs.
+const PUBLISHED_EXAMPLE_SHA256 = new Set([
+  "be04c778c7d7bd7d2f70e755dbb0b78438e7a6567e70a224a6f91f4877c7a087",
+  "0b5d12538f457de218725a47dc6876de638908e2bb7eb721abd755b4ecbeb442",
+]);
+if (
+  PUBLISHED_EXAMPLE_SHA256.has(
+    createHash("sha256").update(process.env.NEXTAUTH_SECRET!).digest("hex")
+  )
+) {
+  throw new Error(
+    "NEXTAUTH_SECRET is a public example value. Set a unique random value, for example with: openssl rand -base64 32"
   );
 }
 

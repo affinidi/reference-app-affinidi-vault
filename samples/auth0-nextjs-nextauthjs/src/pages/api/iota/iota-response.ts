@@ -21,6 +21,7 @@ export default async function handler(
     res.status(200).json(response);
   } catch (error: any) {
     const statusCode = error?.httpStatusCode || error.statusCode || 500
-    res.status(statusCode).json({ message: error.message, details: error?.details });
+    console.log(error);
+    res.status(statusCode).json({ message: "Unable to fetch the data sharing response" });
   }
 }

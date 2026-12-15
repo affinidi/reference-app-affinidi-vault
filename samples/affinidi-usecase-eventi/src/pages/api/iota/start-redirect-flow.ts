@@ -9,6 +9,7 @@ import { getAuthProvider } from "src/lib/clients/auth-provider";
 import { ResponseError } from "src/types/types";
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
+import { logApiError } from "src/lib/log";
 
 const initShareSchema = z.object({
   configurationId: z.string(),
@@ -27,6 +28,6 @@ export default async function handler(
 
   } catch (error: any) {
     res.status(500).json({ message: "Unable to get Iota credentials" });
-    console.log(error);
+    logApiError("api/iota/start-redirect-flow", error);
   }
 }

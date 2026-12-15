@@ -7,6 +7,7 @@ import {
 import { getAuthProvider } from "src/lib/clients/auth-provider";
 import { ResponseError } from "src/types/types";
 import { z } from "zod";
+import { logApiError } from "src/lib/log";
 
 const responseSchema = z.object({
   configurationId: z.string(),
@@ -26,7 +27,7 @@ export default async function handler(
     
 
   } catch (error: any) {
-    console.log(error);
+    logApiError("api/iota/iota-response", error);
     const statusCode = error?.httpStatusCode || error.statusCode || 500;
     res
       .status(statusCode)

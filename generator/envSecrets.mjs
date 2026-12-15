@@ -21,13 +21,21 @@ function newSecret(key) {
   return key === 'APP_KEY' ? `base64:${bytes.toString('base64')}` : `"${bytes.toString('base64url')}"`
 }
 
-/** Gives every empty or published example secret in a .env file a new random value. Other values stay. */
+// One KEY=value line, as dotenv files are written: an optional `export `, spaces around `=`, a
+// quoted or bare value, an optional comment after it, and a Windows (CRLF) line end.
+const ENV_LINE =
+  /^([ \t]*(?:export[ \t]+)?)([A-Z0-9_]+)([ \t]*=[ \t]*)("[^"\r\n]*"|'[^'\r\n]*'|(?:[^\s#]\S*)?(?:[ \t]+[^\s#]\S*)*)([ \t]*(?:#[^\r\n]*)?)(\r?)$/gm
+
+/** Gives every empty or published example secret in a .env file a new random value. Other values and the rest of each line stay. */
 export async function fillEmptySecrets(envPath) {
   const text = await fs.readFile(envPath, { encoding: 'utf-8' })
-  const updated = text.replace(/^([A-Z0-9_]+)=(.*)$/gm, (line, key, value) => {
+  const updated = text.replace(ENV_LINE, (line, start, key, equals, value, comment, lineEnd) => {
     if (!SECRET_KEYS.includes(key)) return line
     const current = unquote(value)
-    return current === '' || isPublishedExample(current) ? `${key}=${newSecret(key)}` : line
+    if (current !== '' && !isPublishedExample(current)) return line
+    // An empty value leaves the comment against the new value: keep a space between them.
+    const after = comment && !/^[ \t]/.test(comment) ? ` ${comment}` : comment
+    return `${start}${key}${equals}${newSecret(key)}${after}${lineEnd}`
   })
   if (updated !== text) {
     await fs.writeFile(envPath, updated, { encoding: 'utf-8' })

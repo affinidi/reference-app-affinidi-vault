@@ -8,6 +8,8 @@ First, copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
+Then set `FASTAPI_SECRET` in `.env` to a random value of your own, for example the output of `openssl rand -base64 32`. The app refuses to start while it is empty or holds the value older versions of this sample published. (`npm run generate` in the repository root sets one for you.)
+
 ## Install
 
 Install the required dependencies:

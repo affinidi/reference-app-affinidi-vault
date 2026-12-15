@@ -31,6 +31,10 @@ Open the generated app in VS code or your favourite editor
     ```
     cp .env.example .env
     ```
+    Then give the app its own key (the app refuses to serve pages while `APP_KEY` holds the key older versions of this sample published):
+    ```
+    php artisan key:generate
+    ```
  3. Create [Affinidi Login Configuration](https://docs.affinidi.com/docs/affinidi-login/login-configuration/#create-login-configuration) by giving name as `Laravel App` and `Redirect URIs` as `http://localhost:8020/login/affinidi/callback`. Sample response is given below
     ```
     {

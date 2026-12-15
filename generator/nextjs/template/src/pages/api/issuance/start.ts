@@ -11,6 +11,7 @@ import { authOptions } from "src/lib/auth/next-auth-options";
 import { startIssuance } from "src/lib/clients/credential-issuance";
 import { ResponseError } from "src/types/types";
 import { z } from "zod";
+import { logApiError } from "src/lib/log";
 
 // Upper bound on credentials in one offer, so one request cannot ask for an unbounded number.
 const MAX_CREDENTIALS_PER_OFFER = 10;
@@ -85,6 +86,6 @@ export default async function handler(
     res.status(200).json(issuanceResult);
   } catch (error: any) {
     res.status(500).json({ message: "Unable to start issuance" });
-    console.log(error);
+    logApiError("api/issuance/start", error);
   }
 }

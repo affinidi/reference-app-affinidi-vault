@@ -5,7 +5,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { PUBLISHED_EXAMPLE_SECRET, PUBLISHED_EXAMPLE_VALUES, repoRoot } from './helpers.mjs'
+import { PUBLISHED_EXAMPLE_SECRET, PUBLISHED_EXAMPLE_VALUES, PYTHON, repoRoot } from './helpers.mjs'
 import { PUBLISHED_EXAMPLE_SHA256 } from '../generator/envSecrets.mjs'
 
 // Each sample must refuse to start when its session secret is empty or the published example value.
@@ -54,18 +54,25 @@ const loginEnv = {
   PATH: process.env.PATH,
 }
 
-const loadNodeModule = (file, secret) =>
-  spawnSync(
+const loadNodeModule = (file, secret) => {
+  const result = spawnSync(
     process.execPath,
     ['--input-type=module', '-e', `await import(${JSON.stringify(pathToFileURL(join(repoRoot, file)).href)})`],
     { env: { ...loginEnv, NEXTAUTH_SECRET: secret }, encoding: 'utf-8' },
   )
+  assert.ifError(result.error)
+  return result
+}
 
-const runPython = (file, key, secret) =>
-  spawnSync('python3', ['-I', join(repoRoot, 'test/run_with_stubs.py'), join(repoRoot, file)], {
+const runPython = (file, key, secret) => {
+  const result = spawnSync(PYTHON, ['-I', join(repoRoot, 'test/run_with_stubs.py'), join(repoRoot, file)], {
     env: { ...loginEnv, [key]: secret },
     encoding: 'utf-8',
   })
+  // Without this, a missing interpreter (status null) would pass every "refuses" test below.
+  assert.ifError(result.error)
+  return result
+}
 
 for (const file of NODE_GUARDS) {
   test(`${file} refuses the published example secret`, () => {
@@ -103,7 +110,25 @@ for (const [key, files] of Object.entries(PYTHON_GUARDS)) {
 // The guards and the generator refuse the same list: every value that older versions of the samples
 // published, whichever sample published it.
 const sha256 = (value) => createHash('sha256').update(value).digest('hex')
-const ALL_GUARDS = [...NODE_GUARDS, ...Object.values(PYTHON_GUARDS).flat()]
+// Laravel checks APP_KEY in a service provider. PHP is not needed for these tests, so the provider
+// is checked for the list and the boot-time refusal, not run.
+const LARAVEL_GUARDS = [
+  'generator/laravel/template/app/Providers/AppServiceProvider.php',
+  'generator/laravel/overrides/affinidi-laravel-hybridauth/app/Providers/AppServiceProvider.php',
+  'samples/affinidi-laravel-socialite/app/Providers/AppServiceProvider.php',
+  'samples/affinidi-laravel-hybridauth/app/Providers/AppServiceProvider.php',
+]
+const ALL_GUARDS = [...NODE_GUARDS, ...Object.values(PYTHON_GUARDS).flat(), ...LARAVEL_GUARDS]
+
+for (const file of LARAVEL_GUARDS) {
+  test(`${file} refuses to serve pages with a published APP_KEY`, () => {
+    const source = readFileSync(join(repoRoot, file), 'utf-8')
+    const boot = source.slice(source.indexOf('public function boot(): void'))
+    assert.match(boot, /hash\('sha256', \(string\) config\('app\.key'\)\)/)
+    assert.match(boot, /self::PUBLISHED_EXAMPLE_SHA256/)
+    assert.match(boot, /throw new \\RuntimeException\(/)
+  })
+}
 
 test('the generator knows every published example value', () => {
   assert.deepEqual([...PUBLISHED_EXAMPLE_VALUES].map(sha256).sort(), [...PUBLISHED_EXAMPLE_SHA256].sort())

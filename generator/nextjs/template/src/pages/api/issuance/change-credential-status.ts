@@ -8,6 +8,7 @@ import { authOptions } from "src/lib/auth/next-auth-options";
 import { changeCredentialStatus } from "src/lib/clients/credential-issuance";
 import { ResponseError } from "src/types/types";
 import { z } from "zod";
+import { logApiError } from "src/lib/log";
 
 const changeCredentialStatusSchema = z.object({
   issuanceRecordId: z.string(),
@@ -39,6 +40,6 @@ export default async function handler(
     res.status(200).json(flowData);
   } catch (error: any) {
     res.status(500).json({ message: "Unable to change the credential status" });
-    console.log(error);
+    logApiError("api/issuance/change-credential-status", error);
   }
 }

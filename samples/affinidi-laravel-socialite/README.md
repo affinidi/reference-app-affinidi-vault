@@ -16,6 +16,12 @@ Install the required dependencies:
 composer install
 ```
 
+Then give the app its own key (the app refuses to serve pages while `APP_KEY` holds the key older versions of this sample published):
+
+```
+php artisan key:generate
+```
+
 ## Create Login Configuration and update .env
 
 Create your Affinidi Login Configuration with the [Affinidi CLI](https://github.com/affinidi/affinidi-cli#set-up-affinidi-login-for-your-applications) or at [Affinidi Portal](https://portal.affinidi.com/), make sure to add `http://localhost:8010/login/affinidi/callback` into authorized redirect URIs.
